@@ -111,7 +111,7 @@
       data codes /1,2,1,2/
 *
 *
-      c (p1,p2)       = (p1-cv) / (p1-p2)
+      real wgldrlc
       between (d,e,f) = ( min(d,f).lt.e) .and. (max(d,f).ge.e )
       shiftr ( ii, jj ) = ishft ( ii, -jj )
       shift  ( ii, jj ) = ishft ( ii, jj )
@@ -171,7 +171,7 @@
       if(ioffp.ne.0)then
          if(za.eq.spval .or. zb.eq.spval) goto 66
       endif
-      pds1 = c(za,zb)
+      pds1 = wgldrlc(za,zb,cv)
       x = rxa + pds1*(rxb-rxa)
       y = rya + pds1*(ryb-rya)
 *     
@@ -260,16 +260,16 @@
       idir = iand((idir+3),3)
       za = zd
       goto 55
-44    if(c(zc,zd).gt.pds1) then
+44    if(wgldrlc(zc,zd,cv).gt.pds1) then
          goto 11
-      elseif(c(zc,zd).lt.pds1) then
+      elseif(wgldrlc(zc,zd,cv).lt.pds1) then
          goto 33
       else
          goto 22
       endif
 *
 55    if (za.eq.zb) goto 66
-      pds1 = c(za,zb)
+      pds1 = wgldrlc(za,zb,cv)
       x = rxa + pds1*(rxb-rxa)
       y = rya + pds1*(ryb-rya)
 *
@@ -510,5 +510,18 @@
 *
 *
       curspval = spval
+      return
+      end
+
+      real function wgldrlc(p1,p2,cv)
+      implicit none
+      real p1, p2, cv, denom
+*     c (p1,p2)       = (p1-cv) / (p1-p2)
+      denom = p1 - p2
+      if ( denom.ne.0.0 ) then
+         wgldrlc = (p1-cv) / denom
+      else
+         wgldrlc = 0.0
+      endif
       return
       end

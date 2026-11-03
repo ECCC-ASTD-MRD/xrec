@@ -27,6 +27,7 @@
 #include <rec_functions.h>
 #include <stdlib.h>
 #include <math.h>
+#include <float.h>
 
 #define NB_MAX_CHAMPS_ACTIFS 32
 
@@ -235,10 +236,16 @@ void FldMgrDefineDefaultIntervals(_Champ *champ)
       }
     else
       {
-      while (intervalles / facteur  <= 10.0)
+      while ( (facteur > 10.0*FLT_MIN) && intervalles / facteur  <= 10.0)
         {
         facteur /= 10.0;
         exposant--;
+        if ( facteur == 0.0 )
+          {
+          facteur = 1e-37;
+          exposant = -37;
+          break;
+          }
         }
       facteur = (float)pow((double)10.0, (double)(exposant));
       }
